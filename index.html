@@ -16,51 +16,135 @@
   <style>
     * { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; margin: 0; }
+
     body {
       min-height: 100vh;
       min-height: 100dvh;
       display: grid;
       place-items: center;
       overflow: hidden;
-      background: #0b0f19;
-      color: #fff;
+      background-color: #ffffff;
+      color: #ffffff;
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      /* Giữ nền trắng dày ở đầu rồi chuyển sang màu tối mặc định trong 2.0s */
+      animation: bgFadeToDark 2s cubic-bezier(0.35, 0, 0.2, 1) forwards;
     }
+
+    @keyframes bgFadeToDark {
+      0%, 40% {
+        background-color: #ffffff;
+      }
+      100% {
+        background-color: #0b0f19;
+      }
+    }
+
     .splash {
       width: min(340px, 82vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
       padding: 24px 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
     }
+
+    .splash.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
     .app-name {
       font-size: clamp(34px, 9vw, 48px);
       font-weight: 800;
       letter-spacing: 3px;
-      color: #fff;
-      margin-bottom: 30px;
+      margin-bottom: 26px;
+      color: #38bdf8;
     }
+
+    .indicator-slot {
+      width: 100%;
+      min-height: 54px;
+      display: grid;
+      place-items: center;
+    }
+
+    .indicator-item {
+      grid-area: 1 / 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.95);
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+    }
+
+    .indicator-item.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
     .progress-track {
       width: 100%;
       height: 7px;
       overflow: hidden;
       border-radius: 999px;
-      background: rgba(255,255,255,.13);
+      background: rgba(255, 255, 255, 0.13);
     }
+
     .progress-fill {
       width: 0%;
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, #00ffd5, #7a00ff);
-      transition: width .08s linear;
+      background: #38bdf8;
+      transition: width 0.22s ease-out;
       will-change: width;
     }
-    .loading-text {
-      margin-top: 14px;
-      color: #aab2c0;
+
+    .percent-text {
+      margin-top: 10px;
+      color: #cbd5e1;
       font-size: 13px;
-      min-height: 20px;
+      font-variant-numeric: tabular-nums;
+      min-height: 18px;
     }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3.5px solid rgba(56, 189, 248, 0.2);
+      border-top-color: #38bdf8;
+      animation: spinCircle 0.85s linear infinite;
+    }
+
+    @keyframes spinCircle {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      body {
+        animation: none;
+        background-color: #0b0f19;
+      }
+      .splash, .indicator-item {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition: none;
+      }
       .progress-fill { transition: none; }
+      .spinner { animation: none; }
     }
   </style>
 
@@ -83,22 +167,40 @@
   ></script>
 </head>
 <body>
-  <main class="splash" aria-label="CHI ĐỘI đang khởi động">
+  <main class="splash" id="splashContainer" aria-label="CHI ĐỘI đang khởi động">
     <div class="app-name">CHI ĐỘI</div>
-    <div class="progress-track" role="progressbar" aria-label="Tiến trình khởi động" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div class="progress-fill" id="progressFill"></div>
+
+    <div class="indicator-slot">
+      <div class="indicator-item is-active" id="progressItem">
+        <div class="progress-track" role="progressbar" aria-label="Tiến trình khởi động" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="percent-text" id="percentText">0%</div>
+      </div>
+
+      <div class="indicator-item" id="spinnerItem" aria-label="Đang chuyển hướng">
+        <div class="spinner" role="status"></div>
+      </div>
     </div>
-    <div class="loading-text" id="loadingText">Đang khởi động ứng dụng... 0%</div>
   </main>
 
   <script>
-    // Thanh tiến trình chạy đều, không dùng số ngẫu nhiên và không chờ OneSignal.
+    // 1. Hết nền trắng -> tối (2000ms) -> hiện CHI ĐỘI + thanh tiến trình & số %
+    // 2. Thanh tiến trình chạy ngẫu nhiên (~2800ms)
+    // 3. Hết thanh tiến trình -> giữ nguyên chữ CHI ĐỘI, thay bằng vòng tròn xoay (1100ms) rồi chuyển sang ./auth.html
     (() => {
+      const splash = document.getElementById("splashContainer");
+      const progressItem = document.getElementById("progressItem");
+      const spinnerItem = document.getElementById("spinnerItem");
       const fill = document.getElementById("progressFill");
-      const label = document.getElementById("loadingText");
+      const percentText = document.getElementById("percentText");
       const track = document.querySelector('[role="progressbar"]');
-      const duration = 1100; // khoảng 1,1 giây
-      const startedAt = performance.now();
+
+      const bgTransitionDelay = 2000;
+      const totalDuration = 2800;
+      const spinnerDuration = 1100;
+      let startedAt = 0;
+      let currentPercent = 0;
       let opened = false;
 
       function openApp() {
@@ -107,22 +209,57 @@
         window.location.replace("./auth.html");
       }
 
-      function update(now) {
-        const percent = Math.min(100, Math.round(((now - startedAt) / duration) * 100));
+      function renderPercent(percent) {
         fill.style.width = percent + "%";
-        label.textContent = percent < 100
-          ? "Đang khởi động ứng dụng... " + percent + "%"
-          : "Đã sẵn sàng! 100%";
+        percentText.textContent = percent + "%";
         track.setAttribute("aria-valuenow", String(percent));
-
-        if (percent < 100) {
-          requestAnimationFrame(update);
-        } else {
-          setTimeout(openApp, 100);
-        }
       }
 
-      requestAnimationFrame(update);
+      function switchToSpinner() {
+        progressItem.classList.remove("is-active");
+        setTimeout(() => {
+          spinnerItem.classList.add("is-active");
+          setTimeout(openApp, spinnerDuration);
+        }, 160);
+      }
+
+      function stepRandom() {
+        if (opened) return;
+
+        const now = performance.now();
+        const elapsed = now - startedAt;
+        const timeProgress = Math.min(1, elapsed / totalDuration);
+        const maxAllowedByTime = Math.min(99, Math.floor(timeProgress * 100) + 6);
+
+        if (elapsed >= totalDuration || currentPercent >= 100) {
+          currentPercent = 100;
+          renderPercent(100);
+          setTimeout(switchToSpinner, 220);
+          return;
+        }
+
+        const randomStep = Math.floor(Math.random() * 9) + 1;
+        const nextCandidate = Math.min(maxAllowedByTime, currentPercent + randomStep);
+
+        if (nextCandidate > currentPercent) {
+          currentPercent = nextCandidate;
+          renderPercent(currentPercent);
+        }
+
+        const nextDelay = Math.floor(Math.random() * 210) + 130;
+        setTimeout(stepRandom, nextDelay);
+      }
+
+      function startSplash() {
+        splash.classList.add("is-visible");
+        startedAt = performance.now();
+        currentPercent = 0;
+        renderPercent(0);
+        setTimeout(stepRandom, 180);
+      }
+
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(startSplash, prefersReducedMotion ? 0 : bgTransitionDelay);
     })();
   </script>
 </body>
