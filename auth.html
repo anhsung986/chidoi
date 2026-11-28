@@ -21,7 +21,7 @@
 
     <style>
         :root {
-            --app-primary-color: #00ffd5;
+            --app-primary-color: #38bdf8;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body {
@@ -32,6 +32,18 @@
             align-items: center;
             color: white;
             padding: 20px;
+            opacity: 0;
+            animation: authPageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes authPageEnter {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
         .welcome-container {
             position: relative;
@@ -49,9 +61,7 @@
             font-weight: bold;
             letter-spacing: 2px;
             margin-bottom: 20px;
-            background: linear-gradient(45deg, #ff416c, var(--app-primary-color), #7a00ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--app-primary-color);
         }
         .welcome-text {
             font-size: 14px;
@@ -77,8 +87,8 @@
             text-align: center;
         }
         .btn-login {
-            background: linear-gradient(45deg, #ff416c, #ff4b2b);
-            color: white;
+            background: var(--app-primary-color);
+            color: #0b0f19;
             border: none;
         }
         .btn-login:hover {
@@ -123,7 +133,7 @@
             max-width: 350px;
             width: 100%;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0,255,213,0.2);
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.15);
         }
         .custom-modal-content h3 {
             color: var(--app-primary-color);
@@ -194,9 +204,9 @@
         </p>
 
         <div class="btn-group">
-            <a href="login.html" class="btn btn-login">Đăng Nhập</a>
-            <a href="register.html" class="btn btn-register">Đăng Ký</a>
-            <a href="huongdan.html" class="btn btn-guide">👉 Bấm vào đây để xem chi tiết hướng dẫn</a>
+            <a href="login" class="btn btn-login">Đăng Nhập</a>
+            <a href="register" class="btn btn-register">Đăng Ký</a>
+            <a href="huongdan" class="btn btn-guide">👉 Bấm vào đây để xem chi tiết hướng dẫn</a>
         </div>
     </div>
 
@@ -204,7 +214,7 @@
         // Dòng này sẽ được GitHub Actions tự động thay đổi dựa theo file version.json khi build
         const CURRENT_VERSION = "4.1"; 
 
-        // 1. Kiểm tra cập nhật ứng dụng tự động
+        // 1. Kiểm tra cập nhật ứng dụng tự động (chỉ hiện 1 lần cho mỗi phiên bản mới)
         async function checkForUpdates() {
             try {
                 const jsonUrl = 'https://raw.githubusercontent.com/anhsung986/chidoi/main/version.json?t=' + new Date().getTime();
@@ -214,6 +224,11 @@
                 const data = await response.json();
 
                 if (data.version && data.version !== CURRENT_VERSION) {
+                    const shownKey = 'update_shown_v_' + data.version;
+                    if (localStorage.getItem(shownKey) === 'true' || sessionStorage.getItem('skip_update') === 'true') {
+                        return;
+                    }
+                    localStorage.setItem(shownKey, 'true');
                     showUpdateModal(data.version, data.updateUrl);
                 }
             } catch (e) {
@@ -222,8 +237,9 @@
         }
 
         function showUpdateModal(newVersion, updateUrl) {
-            if (sessionStorage.getItem('skip_update') === 'true') return;
+            if (document.getElementById('updateModal')) return;
 
+            const safeUrl = encodeURIComponent(updateUrl || '');
             const modalHtml = `
                 <div class="custom-modal" id="updateModal">
                     <div class="custom-modal-content">
@@ -231,7 +247,7 @@
                         <p style="text-align:center;">Phiên bản mới <b>v${newVersion}</b> đã sẵn sàng. Bạn có muốn tải phiên bản mới không?</p>
                         <div class="modal-actions">
                             <button class="btn-modal-secondary" onclick="dismissUpdate()">Để sau</button>
-                            <button class="btn-modal-primary" onclick="doUpdate('${updateUrl}')">Tải ngay</button>
+                            <button class="btn-modal-primary" onclick="doUpdate(decodeURIComponent('${safeUrl}'))">Tải ngay</button>
                         </div>
                     </div>
                 </div>
