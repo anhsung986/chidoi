@@ -129,8 +129,8 @@
     window.OneSignalDeferred.push(async function (OneSignal) {
       try {
         await OneSignal.init({ appId: "62c6a850-ef65-4fcb-9a8c-608c3f15acc2" });
-      } catch (e) {
-        console.warn("OneSignal:", e);
+      } catch (error) {
+        console.warn("OneSignal chưa khởi tạo được:", error);
       }
     });
   </script>
@@ -155,7 +155,7 @@
   </main>
 
   <script type="module">
-    import init from "./pkg/splash_rust.js";
+    import init from "./index2_wasm/pkg/index2_wasm.js";
     await init();
   </script>
 </body>
