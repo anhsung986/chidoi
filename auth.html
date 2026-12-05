@@ -21,19 +21,20 @@
 
   <style>
     :root { --app-primary-color: #38bdf8; }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     body {
       background-color: #0b0f19;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
-      color: #fff;
+      color: #ffffff;
       padding: 20px;
       opacity: 0;
-      animation: authPageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: auth2Enter 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes authPageEnter {
+    @keyframes auth2Enter {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
@@ -49,16 +50,16 @@
     }
     .logo {
       font-size: 32px;
-      font-weight: bold;
+      font-weight: 800;
       letter-spacing: 2px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       color: var(--app-primary-color);
     }
     .welcome-text {
       font-size: 14px;
       color: #9ca3af;
       line-height: 1.6;
-      margin-bottom: 30px;
+      margin-bottom: 28px;
     }
     .btn-group { display: flex; flex-direction: column; gap: 12px; }
     .btn {
@@ -69,13 +70,17 @@
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      display: inline-block;
-      transition: 0.3s;
+      display: block;
+      transition: 0.25s;
       text-align: center;
     }
     .btn-login { background: var(--app-primary-color); color: #0b0f19; border: none; }
-    .btn-login:hover { opacity: 0.9; transform: translateY(-2px); }
-    .btn-register { background: rgba(255, 255, 255, 0.05); color: #fff; border: 1px solid rgba(255, 255, 255, 0.1); }
+    .btn-login:hover { opacity: 0.92; transform: translateY(-2px); }
+    .btn-register {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
     .btn-register:hover { background: rgba(255, 255, 255, 0.1); }
     .btn-guide {
       background: rgba(255, 255, 255, 0.03);
@@ -94,13 +99,13 @@
       align-items: center;
       z-index: 9999;
       padding: 20px;
-      animation: fadeIn 0.3s ease;
+      animation: fadeIn 0.25s ease;
     }
     .custom-modal-content {
       background: #111827;
       border: 1px solid var(--app-primary-color);
       border-radius: 20px;
-      padding: 25px;
+      padding: 24px;
       max-width: 350px;
       width: 100%;
       text-align: center;
@@ -121,7 +126,7 @@
       flex: 1;
       background: var(--app-primary-color);
       color: #0b0f19;
-      font-weight: bold;
+      font-weight: 700;
       padding: 10px;
       border-radius: 10px;
       border: none;
@@ -154,7 +159,7 @@
   </div>
 
   <script type="module">
-    import init from "./pkg/auth_rust.js";
+    import init from "./auth2_wasm/pkg/auth2_wasm.js";
     await init();
   </script>
 </body>
