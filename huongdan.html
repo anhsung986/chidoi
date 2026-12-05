@@ -1,68 +1,56 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#007bff">
-    
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <title>Chidoi - Hướng Dẫn Sử Dụng</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#007bff">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <title>Chidoi - Hướng Dẫn Sử Dụng</title>
 
-    <style>
-        * {
-            font-family: var(--app-font-family, 'Poppins', sans-serif);
-        }
-    </style>
+  <style>
+    * {
+      font-family: var(--app-font-family, 'Poppins', sans-serif);
+    }
+  </style>
 </head>
 <body>
-    <script>
-        // Khôi phục màu sắc và phông chữ toàn app ngay khi tải trang để giữ đồng bộ
-        const savedColor = localStorage.getItem('app_theme_color');
-        if (savedColor) {
-            document.documentElement.style.setProperty('--app-primary-color', savedColor);
-        }
-        const savedFont = localStorage.getItem('app_font_family');
-        if (savedFont) {
-            document.documentElement.style.setProperty('--app-font-family', savedFont);
-        }
-    </script>
+  <div class="welcome-container guide-page-container">
+    <h1 class="logo" style="font-size: 2.2rem; margin-bottom: 20px;">HƯỚNG DẪN</h1>
 
-    <div class="welcome-container guide-page-container">
-        <!-- Tiêu đề trang -->
-        <h1 class="logo" style="font-size: 2.2rem; margin-bottom: 20px;">HƯỚNG DẪN</h1>
-        
-        <!-- PHẦN 1: HƯỚNG DẪN ĐĂNG KÝ -->
-        <div class="guide-box-detail">
-            <h3 class="guide-box-title">📝 1. Hướng Dẫn Đăng Ký</h3>
-            <ul class="guide-list-detail">
-                <li>Nhập <strong>Tên đăng nhập mới</strong>.</li>
-                <li>Nhập <strong>Địa chỉ Email</strong> của bạn.</li>
-                <li>Nhập <strong>Mật khẩu mới</strong> (tối thiểu 6 ký tự).</li>
-                <li>Bấm nút <strong style="color: #ff7f00;">Tạo Tài Khoản</strong> để hoàn tất.</li>
-            </ul>
-        </div>
-
-        <!-- PHẦN 2: HƯỚNG DẪN ĐĂNG NHẬP -->
-        <div class="guide-box-detail" style="margin-top: 20px;">
-            <h3 class="guide-box-title">🔑 2. Hướng Dẫn Đăng Nhập</h3>
-            <ul class="guide-list-detail">
-                <li>
-                    <span>👇</span> <strong>Hãy nhập tên mà đã tạo ở bước đăng ký</strong> vào ô <em>Tên đăng nhập</em>.
-                </li>
-                <li>
-                    <span>👇</span> <strong>Hãy nhập mật khẩu đã tạo để đăng nhập</strong> vào ô <em>Mật khẩu</em>.
-                </li>
-                <li>
-                    <span>👇</span> <strong>Nhấn vào đây để tiếp tục</strong> (Nút <em>Vào Hệ Thống</em>) để hoàn tất.
-                </li>
-            </ul>
-        </div>
-
-        <!-- NÚT QUAY LẠI TRANG CHỦ -->
-        <div style="margin-top: 25px;">
-            <a href="auth.html" class="btn-back">⬅ Quay lại Trang Chủ</a>
-        </div>
+    <div class="guide-box-detail">
+      <h3 class="guide-box-title">📝 1. Hướng Dẫn Đăng Ký</h3>
+      <ul class="guide-list-detail">
+        <li>Nhập <strong>Tên đăng nhập mới</strong>.</li>
+        <li>Nhập <strong>Địa chỉ Email</strong> của bạn.</li>
+        <li>Nhập <strong>Mật khẩu mới</strong> (tối thiểu 6 ký tự).</li>
+        <li>Bấm nút <strong style="color: #ff7f00;">Tạo Tài Khoản</strong> để hoàn tất.</li>
+      </ul>
     </div>
+
+    <div class="guide-box-detail" style="margin-top: 20px;">
+      <h3 class="guide-box-title">🔑 2. Hướng Dẫn Đăng Nhập</h3>
+      <ul class="guide-list-detail">
+        <li>
+          <span>👇</span> <strong>Hãy nhập tên mà đã tạo ở bước đăng ký</strong> vào ô <em>Tên đăng nhập</em>.
+        </li>
+        <li>
+          <span>👇</span> <strong>Hãy nhập mật khẩu đã tạo để đăng nhập</strong> vào ô <em>Mật khẩu</em>.
+        </li>
+        <li>
+          <span>👇</span> <strong>Nhấn vào đây để tiếp tục</strong> (Nút <em>Vào Hệ Thống</em>) để hoàn tất.
+        </li>
+      </ul>
+    </div>
+
+    <div style="margin-top: 25px;">
+      <a href="auth.html" class="btn-back">⬅ Quay lại Trang Chủ</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import init from "./huongdan_wasm/pkg/huongdan_wasm.js";
+    await init();
+  </script>
 </body>
 </html>
