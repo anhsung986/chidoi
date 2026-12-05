@@ -10,7 +10,6 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="./icon.png">
-  <!-- Ưu tiên tải logo ngay từ đầu -->
   <link rel="preload" as="image" href="./icon.png" fetchpriority="high">
 
   <style>
@@ -23,20 +22,9 @@
       display: grid;
       place-items: center;
       overflow: hidden;
-      background-color: #ffffff;
+      background-color: #0b0f19;
       color: #ffffff;
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      /* Giữ nền trắng dày ở đầu rồi chuyển sang màu tối mặc định trong 2.0s */
-      animation: bgFadeToDark 2s cubic-bezier(0.35, 0, 0.2, 1) forwards;
-    }
-
-    @keyframes bgFadeToDark {
-      0%, 40% {
-        background-color: #ffffff;
-      }
-      100% {
-        background-color: #0b0f19;
-      }
     }
 
     .splash {
@@ -49,7 +37,7 @@
       opacity: 0;
       visibility: hidden;
       transform: translateY(8px);
-      transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
     }
 
     .splash.is-visible {
@@ -83,7 +71,7 @@
       opacity: 0;
       visibility: hidden;
       transform: scale(0.95);
-      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
     }
 
     .indicator-item.is-active {
@@ -105,7 +93,7 @@
       height: 100%;
       border-radius: inherit;
       background: #38bdf8;
-      transition: width 0.22s ease-out;
+      transition: width 0.2s ease-out;
       will-change: width;
     }
 
@@ -127,44 +115,26 @@
     }
 
     @keyframes spinCircle {
-      to {
-        transform: rotate(360deg);
-      }
+      to { transform: rotate(360deg); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      body {
-        animation: none;
-        background-color: #0b0f19;
-      }
-      .splash, .indicator-item {
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-        transition: none;
-      }
-      .progress-fill { transition: none; }
+      .splash, .indicator-item, .progress-fill { transition: none; }
       .spinner { animation: none; }
     }
   </style>
 
-  <!-- Không để SDK thông báo chặn việc hiển thị logo hoặc mở ứng dụng -->
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async function (OneSignal) {
       try {
-        await OneSignal.init({
-          appId: "62c6a850-ef65-4fcb-9a8c-608c3f15acc2"
-        });
-      } catch (error) {
-        console.warn("OneSignal chưa khởi tạo được:", error);
+        await OneSignal.init({ appId: "62c6a850-ef65-4fcb-9a8c-608c3f15acc2" });
+      } catch (e) {
+        console.warn("OneSignal:", e);
       }
     });
   </script>
-  <script
-    src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
-    defer
-  ></script>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
   <main class="splash" id="splashContainer" aria-label="CHI ĐỘI đang khởi động">
@@ -184,83 +154,9 @@
     </div>
   </main>
 
-  <script>
-    // 1. Hết nền trắng -> tối (2000ms) -> hiện CHI ĐỘI + thanh tiến trình & số %
-    // 2. Thanh tiến trình chạy ngẫu nhiên (~2800ms)
-    // 3. Hết thanh tiến trình -> giữ nguyên chữ CHI ĐỘI, thay bằng vòng tròn xoay (1100ms) rồi chuyển sang ./auth.html
-    (() => {
-      const splash = document.getElementById("splashContainer");
-      const progressItem = document.getElementById("progressItem");
-      const spinnerItem = document.getElementById("spinnerItem");
-      const fill = document.getElementById("progressFill");
-      const percentText = document.getElementById("percentText");
-      const track = document.querySelector('[role="progressbar"]');
-
-      const bgTransitionDelay = 2000;
-      const totalDuration = 2800;
-      const spinnerDuration = 1100;
-      let startedAt = 0;
-      let currentPercent = 0;
-      let opened = false;
-
-      function openApp() {
-        if (opened) return;
-        opened = true;
-        window.location.replace("./auth.html");
-      }
-
-      function renderPercent(percent) {
-        fill.style.width = percent + "%";
-        percentText.textContent = percent + "%";
-        track.setAttribute("aria-valuenow", String(percent));
-      }
-
-      function switchToSpinner() {
-        progressItem.classList.remove("is-active");
-        setTimeout(() => {
-          spinnerItem.classList.add("is-active");
-          setTimeout(openApp, spinnerDuration);
-        }, 160);
-      }
-
-      function stepRandom() {
-        if (opened) return;
-
-        const now = performance.now();
-        const elapsed = now - startedAt;
-        const timeProgress = Math.min(1, elapsed / totalDuration);
-        const maxAllowedByTime = Math.min(99, Math.floor(timeProgress * 100) + 6);
-
-        if (elapsed >= totalDuration || currentPercent >= 100) {
-          currentPercent = 100;
-          renderPercent(100);
-          setTimeout(switchToSpinner, 220);
-          return;
-        }
-
-        const randomStep = Math.floor(Math.random() * 9) + 1;
-        const nextCandidate = Math.min(maxAllowedByTime, currentPercent + randomStep);
-
-        if (nextCandidate > currentPercent) {
-          currentPercent = nextCandidate;
-          renderPercent(currentPercent);
-        }
-
-        const nextDelay = Math.floor(Math.random() * 210) + 130;
-        setTimeout(stepRandom, nextDelay);
-      }
-
-      function startSplash() {
-        splash.classList.add("is-visible");
-        startedAt = performance.now();
-        currentPercent = 0;
-        renderPercent(0);
-        setTimeout(stepRandom, 180);
-      }
-
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setTimeout(startSplash, prefersReducedMotion ? 0 : bgTransitionDelay);
-    })();
+  <script type="module">
+    import init from "./pkg/splash_rust.js";
+    await init();
   </script>
 </body>
 </html>
