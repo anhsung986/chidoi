@@ -1,6 +1,179 @@
-Tên ứng dụng: Chi Đội
-•
-Tuyên bố rõ ứng dụng có thu thập dữ liệu người dùng hay không (ví dụ: không thu thập dữ liệu cá nhân trái phép, chỉ hiển thị nội dung web)
-•
-Email liên hệ hỗ trợ: anhsung986@gmail.com
-Verification: Mở thử đường dẫn trang trên trình duyệt điện thoại và thấy nội dung hiển thị công khai không yêu cầu đăng nhập.
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#007bff">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chính Sách Quyền Riêng Tư - Chi Đội</title>
+  <style>
+    :root {
+      --bg-page: #0b0f19;
+      --bg-card: #111827;
+      --bg-box: rgba(255, 255, 255, 0.04);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #38bdf8;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--app-font-family, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif);
+      line-height: 1.65;
+      padding: 28px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .policy-container {
+      width: 100%;
+      max-width: 720px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .policy-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--app-primary-color, var(--accent));
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.55rem, 4vw, 2.1rem);
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .meta-info {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .policy-section {
+      background-color: var(--bg-box);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .policy-section h2 {
+      font-size: 1.08rem;
+      color: var(--app-primary-color, var(--accent));
+      margin-bottom: 8px;
+    }
+
+    .policy-section p {
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .contact-link {
+      color: var(--app-primary-color, var(--accent));
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .contact-link:hover {
+      text-decoration: underline;
+    }
+
+    .policy-actions {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background-color: var(--app-primary-color, var(--accent));
+      color: #0b0f19;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-nav:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <main class="policy-container" aria-label="Chính sách quyền riêng tư ứng dụng Chi Đội">
+    <span class="policy-badge">CÔNG KHAI • KHÔNG YÊU CẦU ĐĂNG NHẬP</span>
+    <h1>Chính Sách Quyền Riêng Tư</h1>
+    <div class="meta-info">
+      <strong>Tên ứng dụng:</strong> Chi Đội
+    </div>
+
+    <section class="policy-section">
+      <h2>1. Thu thập dữ liệu người dùng</h2>
+      <p>
+        Ứng dụng <strong>Chi Đội</strong> không thu thập, lưu trữ hoặc chia sẻ dữ liệu cá nhân trái phép của người dùng. Nội dung trên trang được hiển thị công khai nhằm cung cấp thông tin web và không yêu cầu đăng nhập để xem.
+      </p>
+    </section>
+
+    <section class="policy-section">
+      <h2>2. Lưu trữ cục bộ trên thiết bị</h2>
+      <p>
+        Nếu bạn tùy chỉnh giao diện (như màu chủ đạo hoặc phông chữ), trình duyệt chỉ lưu tùy chọn hiển thị ngay trên thiết bị của bạn thông qua bộ nhớ cục bộ (<code>localStorage</code>) để giữ trải nghiệm đồng nhất giữa các trang.
+      </p>
+    </section>
+
+    <section class="policy-section">
+      <h2>3. Liên hệ hỗ trợ</h2>
+      <p>
+        Mọi câu hỏi, góp ý hoặc yêu cầu hỗ trợ liên quan đến quyền riêng tư và ứng dụng <strong>Chi Đội</strong>, vui lòng liên hệ qua email:
+        <a class="contact-link" href="mailto:anhsung986@gmail.com">anhsung986@gmail.com</a>
+      </p>
+    </section>
+
+    <div class="policy-actions">
+      <a href="index.html" class="btn-nav">← Về trang khởi động</a>
+      <a href="auth.html" class="btn-nav btn-secondary">Trang xác thực</a>
+    </div>
+  </main>
+
+  <script type="module">
+    import init from "./privacy_wasm/pkg/privacy_wasm.js";
+    await init();
+  </script>
+</body>
+</html>
